@@ -1,0 +1,368 @@
+{
+  "openapi": "3.0.4",
+  "info": {
+    "title": "Publiczne API Latarni KSeF",
+    "description": "Aplikacja Latarnia jest elementem KSeF, służącym do publikowania ustrukturyzowanej informacji na temat planowanych niedostępności oraz zaistniałych awarii KSeF zgodnie z art. 106ne Ustawy z dnia 11 marca 2004 r. o podatku od towarów i usług zwaną dalej Ustawą o VAT.\n\nUdostępnia ogólnodostępne API, aby zapewnić rynkowi stały dostęp do informacji o statusie dostępności KSeF i planowanych przerwach w jego działaniu.\n\nInterfejsy API Latarni są ogólnodostępne i nie wymagają autoryzacji.\n\n# Rodzaje zdarzeń o których informuje API Latarni\n\n## 1. Planowana niedostępność (przerwa serwisowa)\n\n| Cecha | Opis |\n| :--- | :--- |\n| **Podstawa prawna** | Art. 106ne ust. 4 oraz art. 106nh Ustawy o VAT |\n| **Typ zdarzenia (category)** | Kod MAINTENANCE |\n| **Typ komunikatu (type)** | Ogłaszana jest jednym komunikatem: \"Planowana niedostępność\" (kod MAINTENANCE_ANNOUNCEMENT) |\n| **Czas trwania** | Długość przerwy jest znana i jest określana przez datę i godzinę rozpoczęcia (start) oraz zakończenia (end) w tym samym komunikacie. Data zakończenia może ulec zmianie w trakcie trwania zdarzenia (wymaga edycji komunikatu). |\n| **Widoczność** | Komunikat jest udostępniany z odpowiednim wyprzedzeniem. |\n\n## 2. Awaria (zwykła)\n\n| Cecha | Opis |\n| :--- | :--- |\n| **Podstawa prawna** | Art. 106ne oraz art. 106nf Ustawy o VAT |\n| **Typ zdarzenia (category)** | Kod FAILURE |\n| **Typ komunikatu (type)** | Wymaga dwóch oddzielnych komunikatów:<br>1. Rozpoczęcie awarii (kod FAILURE_START) informuje o rozpoczęciu awarii<br>2. Zakończenie awarii (kod FAILURE_END) informuje o zakończeniu awarii |\n| **Czas trwania** | Rozpoczyna się zgodnie z datą rozpoczęcia (start) i trwa do czasu ogłoszenia jej końca osobnym komunikatem. Data zakończenia (end) jest nieznana w momencie ogłaszania rozpoczęcia awarii. |\n| **Widoczność** | Komunikat o rozpoczęciu jest udostępniany po stwierdzeniu wystąpienia awarii, a komunikat o zakończeniu jest udostępniany po stwierdzeniu zakończenia awarii. |\n\n## 3. Awaria całkowita\n\n| Cecha | Opis |\n| :--- | :--- |\n| **Podstawa prawna** | Art. 106ng Ustawy o VAT |\n| **Typ zdarzenia (category)** | Kod TOTAL_FAILURE |\n| **Typ komunikatu (type)** | Podobnie jak zwykła awaria, wymaga komunikatu:<br>1. Rozpoczęcie awarii (kod FAILURE_START) informuje o rozpoczęciu awarii<br>2. Zakończenie awarii (kod FAILURE_END) informuje o zakończeniu awarii |\n| **Czas trwania** | Zasady są identyczne jak dla zwykłej awarii: wymaga osobnego komunikatu kończącego, a data zakończenia jest nieznana przy starcie. |\n| **Widoczność** | Komunikat o rozpoczęciu jest udostępniany po stwierdzeniu wystąpienia awarii, a komunikat o zakończeniu jest udostępniany po stwierdzeniu zakończenia awarii. |",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/messages": {
+      "get": {
+        "tags": [
+          "Messages"
+        ],
+        "summary": "Pobranie bieżących komunikatów systemu KSeF",
+        "description": "Usługa umożliwia pobranie bieżących komunikatów, które dotyczą okresu czasowego istotnego dla funkcjonowania podatników. Komunikaty o awariach oraz przerwach serwisowych będą udostępniane poprzez tę usługę 30 dni po ich zakończeniu. Wyniki są domyślnie sortowane malejąco po dacie publikacji.",
+        "operationId": "Messages",
+        "responses": {
+          "200": {
+            "description": "Zwrócenie tablicy bieżących komunikatów (JSON Array)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Message"
+                  }
+                },
+                "example": [
+                  {
+                    "id": "K/2026/NI/01",
+                    "category": "MAINTENANCE",
+                    "type": "MAINTENANCE_ANNOUNCEMENT",
+                    "title": "Niedostępność w dniach...",
+                    "text": "W dniu 2025-07-31 od godz. 12:00 do 00:00 nastąpi niedostępność KSeF związana z planowanymi pracami serwisowymi",
+                    "start": "2025-07-31T10:00:00+00:00",
+                    "end": "2025-07-31T22:00:00+00:00",
+                    "published": "2025-07-25T08:00:00+00:00",
+                    "eventId": 1000,
+                    "version": 1
+                  },
+                  {
+                    "id": "K/2027/AWR/01",
+                    "category": "FAILURE",
+                    "type": "FAILURE_START",
+                    "title": "Wystąpiła awaria",
+                    "text": "Od godziny 12:00 31 sierpnia trwa awaria ...",
+                    "start": "2025-07-31T10:00:00+00:00",
+                    "published": "2025-07-31T10:00:00+00:00",
+                    "eventId": 1001,
+                    "version": 1
+                  },
+                  {
+                    "id": "K/2027/AWR/02",
+                    "category": "FAILURE",
+                    "type": "FAILURE_END",
+                    "title": "Zakończenie awarii",
+                    "text": "Awaria trwająca od godziny 12:00 31 sierpnia została zakończona...",
+                    "start": "2025-07-31T10:00:00+00:00",
+                    "end": "2025-07-31T12:30:00+00:00",
+                    "published": "2025-07-31T12:35:00+00:00",
+                    "eventId": 1001,
+                    "version": 1
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "x-sort": [
+          {
+            "field": "published",
+            "direction": "Desc"
+          }
+        ]
+      }
+    },
+    "/status": {
+      "get": {
+        "tags": [
+          "Status"
+        ],
+        "summary": "Pobranie aktualnego statusu działania KSeF",
+        "description": "Usługa umożliwia sprawdzenie aktualnego statusu działania systemu KSeF wynikającego z zaplanowanych przerw serwisowych i/lub zgłoszonych awarii. Zwraca pojedynczy status w formie kodu (flagi) oraz listę opublikowanych komunikatów, z których ten status wynika.",
+        "operationId": "Status",
+        "responses": {
+          "200": {
+            "description": "Zwrócenie danych aktualnego statusu wraz z bieżącymi komunikatami",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                },
+                "examples": {
+                  "available": {
+                    "summary": "Pełna dostępność",
+                    "value": {
+                      "status": "AVAILABLE"
+                    }
+                  },
+                  "maintenance": {
+                    "summary": "Planowana niedostępność",
+                    "value": {
+                      "status": "MAINTENANCE",
+                      "messages": [
+                        {
+                          "id": "K/2026/NI/01",
+                          "category": "MAINTENANCE",
+                          "type": "MAINTENANCE_ANNOUNCEMENT",
+                          "title": "Niedostępność w dniach...",
+                          "text": "W dniach... nastąpi niedostępność KSeF związana z planowanymi pracami serwisowymi (od godz 12:00)",
+                          "start": "2025-07-31T10:00:00+00:00",
+                          "end": "2025-07-31T22:00:00+00:00",
+                          "published": "2025-07-25T08:00:00+00:00",
+                          "eventId": 1000,
+                          "version": 1
+                        }
+                      ]
+                    }
+                  },
+                  "failure": {
+                    "summary": "Trwająca awaria",
+                    "value": {
+                      "status": "FAILURE",
+                      "messages": [
+                        {
+                          "id": "K/2027/AWR/01",
+                          "category": "FAILURE",
+                          "type": "FAILURE_START",
+                          "title": "Wystąpiła awaria",
+                          "text": "Od godziny 12:00 31 sierpnia trwa awaria...",
+                          "start": "2025-07-31T10:00:00+00:00",
+                          "published": "2025-07-31T10:00:00+00:00",
+                          "eventId": 1001,
+                          "version": 1
+                        }
+                      ]
+                    }
+                  },
+                  "totalFailure": {
+                    "summary": "Awaria całkowita",
+                    "value": {
+                      "status": "TOTAL_FAILURE",
+                      "messages": [
+                        {
+                          "id": "K/2027/AWZ/01",
+                          "category": "TOTAL_FAILURE",
+                          "type": "FAILURE_START",
+                          "title": "Wystąpiła całkowita awaria",
+                          "text": "Od godziny 13:27 31 sierpnia trwa całkowita awaria...",
+                          "start": "2025-07-31T11:27:00+00:00",
+                          "published": "2025-07-31T11:35:00+00:00",
+                          "eventId": 1003,
+                          "version": 1
+                        },
+                        {
+                          "id": "K/2027/AWR/01",
+                          "category": "FAILURE",
+                          "type": "FAILURE_START",
+                          "title": "Wystąpiła awaria",
+                          "text": "Od godziny 12:13 31 sierpnia trwa awaria...",
+                          "start": "2025-07-31T10:13:00+00:00",
+                          "published": "2025-07-31T10:13:00+00:00",
+                          "eventId": 1002,
+                          "version": 1
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HttpValidationProblemDetails": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProblemDetails"
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "nullable": true
+            },
+            "properties": {
+              "errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "additionalProperties": {
+          "nullable": true
+        },
+        "properties": {
+          "type": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "instance": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "description": "Struktura komunikatu",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "eventId",
+          "category",
+          "type",
+          "title",
+          "text",
+          "start",
+          "end",
+          "version",
+          "published"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identyfikator zewnętrzny komunikatu",
+            "maxLength": 24,
+            "minLength": 1
+          },
+          "eventId": {
+            "type": "integer",
+            "description": "Identyfikator zdarzenia(grupy komunikatów), pozwalający powiązać komunikaty(np.start i koniec tej samej awarii).",
+            "format": "int32"
+          },
+          "category": {
+            "$ref": "#/components/schemas/MessageCategory"
+          },
+          "type": {
+            "$ref": "#/components/schemas/MessageType"
+          },
+          "title": {
+            "type": "string",
+            "description": "Tytuł komunikatu",
+            "maxLength": 80,
+            "minLength": 1
+          },
+          "text": {
+            "type": "string",
+            "description": "Treść komunikatu",
+            "maxLength": 3000,
+            "minLength": 1
+          },
+          "start": {
+            "type": "string",
+            "description": "Data i godzina rozpoczęcia zdarzenia",
+            "format": "date-time",
+            "minLength": 1,
+            "example": "2025-07-31T09:00:00Z"
+          },
+          "end": {
+            "type": "string",
+            "description": "Data i godzina zakończenia zdarzenia. Pole nie występuje dla trwających awarii",
+            "format": "date-time",
+            "minLength": 1,
+            "example": "2025-07-31T09:00:00Z"
+          },
+          "version": {
+            "type": "integer",
+            "description": "Wersja komunikatu",
+            "format": "int32"
+          },
+          "published": {
+            "type": "string",
+            "description": "Data i godzina udostępnienia komunikatu w serwisach Latarni",
+            "format": "date-time",
+            "minLength": 1,
+            "example": "2025-07-31T09:00:00Z"
+          }
+        }
+      },
+      "MessageCategory": {
+        "type": "string",
+        "description": "Kategoria trwającego zdarzenia:\n* **FAILURE** (awaria),\n* **TOTAL_FAILURE** (całkowita awaria),\n* **MAINTENANCE** (planowana niedostępność)",
+        "enum": [
+          "FAILURE",
+          "TOTAL_FAILURE",
+          "MAINTENANCE"
+        ]
+      },
+      "MessageType": {
+        "type": "string",
+        "description": "Typ komunikatu:\n* **FAILURE_START** (rozpoczęcie awarii),\n* **FAILURE_END** (zakończenie awarii),\n* **MAINTENANCE_ANNOUNCEMENT** (planowana niedostępność)",
+        "enum": [
+          "FAILURE_START",
+          "FAILURE_END",
+          "MAINTENANCE_ANNOUNCEMENT"
+        ]
+      },
+      "Status": {
+        "type": "object",
+        "description": "Struktura odpowiedzi dla statusu KSeF",
+        "additionalProperties": false,
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/KsefStatus"
+          },
+          "messages": {
+            "type": "array",
+            "description": "Tablica z komunikatami z których wynika zwracany status KSeF.Nie występuje w przypadku pełnej dostępności.Tablica posortowana malejąco datą publikacji.",
+            "nullable": true,
+            "items": {
+              "$ref": "#/components/schemas/Message"
+            }
+          }
+        }
+      },
+      "KsefStatus": {
+        "type": "string",
+        "description": "Aktualny status systemu KSeF:\n* **AVAILABLE** (pełna dostępność),\n* **MAINTENANCE** (trwająca planowana niedostępność),\n* **FAILURE** (trwająca awaria),\n* **TOTAL_FAILURE** (trwająca awaria całkowita)",
+        "enum": [
+          "AVAILABLE",
+          "MAINTENANCE",
+          "FAILURE",
+          "TOTAL_FAILURE"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://latarnia-test.ksef.mf.gov.pl/api/",
+      "description": "Środowisko Testowe"
+    },
+    {
+      "url": "https://latarnia.ksef.mf.gov.pl/api/",
+      "description": "Środowisko Produkcyjne"
+    }
+  ],
+  "x-servers-count": 2
+}
