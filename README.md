@@ -38,9 +38,9 @@ Udostępnia ogólnodostępne API, aby zapewnić rynkowi stały dostęp do inform
 | **Czas trwania** | Zasady są identyczne jak dla zwykłej awarii: wymaga osobnego komunikatu kończącego, a data zakończenia jest nieznana przy starcie. |
 | **Widoczność** | Komunikat o rozpoczęciu jest udostępniany po stwierdzeniu wystąpienia awarii, a komunikat o zakończeniu jest udostępniany po stwierdzeniu zakończenia awarii. |
 
-## Specyfikacja ogólnodostępnego API Latarni
+## Przykładowe scenariusze
 
-API zostało opisane w dokumencie: [Specyfikacja ogólnodostępnego API Latarni KSeF](api.md)
+Przykładowe scenariusze działania systemu Latarnia opisano w dokumencie: [Przykładowe scenariusze dla Systemu Latarnia KSeF](scenariusze.md)
 
 ## Środowiska Latarni
 
