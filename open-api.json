@@ -356,11 +356,11 @@
   },
   "servers": [
     {
-      "url": "https://latarnia-test.ksef.mf.gov.pl/api/",
+      "url": "https://api-latarnia-test.ksef.mf.gov.pl/",
       "description": "Środowisko Testowe"
     },
     {
-      "url": "https://latarnia.ksef.mf.gov.pl/api/",
+      "url": "https://api-latarnia.ksef.mf.gov.pl/",
       "description": "Środowisko Produkcyjne"
     }
   ],
